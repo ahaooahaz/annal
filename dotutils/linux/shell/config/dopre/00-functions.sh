@@ -396,3 +396,18 @@ function environment_add() {
     eval "__add_to_${_add_to_envname}_priorities=(\${_add_to_priorities[@]+\"\${_add_to_priorities[@]}\"})"
     eval "__add_to_${_add_to_envname}_last=\$_add_to_current"
 }
+
+function clear {
+    local rows i
+    rows=$(tput lines) || return
+    case $rows in
+    '' | *[!0-9]*) return 1 ;;
+    esac
+    ((rows > 0)) || return 1
+
+    tput cup "$((rows - 1))" 0 || return
+    for ((i = 0; i < rows; i++)); do
+        printf '\n'
+    done
+    tput cup 0 0
+}

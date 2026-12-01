@@ -43,5 +43,3 @@ function mmm() {
     END{print "Max:", max, "Min:", min, "Mean:", (n>2)?(sum-min-max)/(n-2):sum/n}
     ' "$@"
 }
-
-alias clear='printf "\033[H\033[J"'
