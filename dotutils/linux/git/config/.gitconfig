@@ -24,7 +24,10 @@
     dark = true
 
 [merge]
-    conflictStyle = zdiff3
+    tool = meld
+[mergetool "meld"]
+    cmd = meld "$LOCAL" "$MERGED" "$REMOTE" --output "$MERGED"
+    cmd = meld "$LOCAL" "$BASE" "$REMOTE" --output "$MERGED"
 
 [diff]
     tool = meld
@@ -35,4 +38,4 @@
 [difftool "meld"]
     cmd = meld "$LOCAL" "$REMOTE"
 [commit]
-	gpgsign = true
+    gpgsign = true
