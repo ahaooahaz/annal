@@ -397,17 +397,74 @@ function environment_add() {
     eval "__add_to_${_add_to_envname}_last=\$_add_to_current"
 }
 
-function clear {
-    local rows i
-    rows=$(tput lines) || return
-    case $rows in
-    '' | *[!0-9]*) return 1 ;;
-    esac
-    ((rows > 0)) || return 1
+# Move the cursor line to the top (or roughly halfway up with `half`)
+# without erasing it or the scrollback.
+# Uses standard terminal cursor reporting, not terminal-specific commands.
+function clear() (
+    local half_mode=0 arg
+    for arg in "$@"; do
+        case $arg in
+        -h | --half) half_mode=1 ;;
+        *)
+            printf 'clear: invalid option: %s\n' "$arg" >&2
+            return 2
+            ;;
+        esac
+    done
 
-    tput cup "$((rows - 1))" 0 || return
-    for ((i = 0; i < rows; i++)); do
+    local tty_state reply row col lines target_row shift i char
+    [[ -t 0 && -t 1 ]] || return 1
+    lines=$(tput lines) || return
+    tty_state=$(stty -g) || return
+    trap 'stty "$tty_state"' EXIT
+    trap 'stty "$tty_state"; exit 130' INT
+    trap 'stty "$tty_state"; exit 129' HUP
+    trap 'stty "$tty_state"; exit 143' TERM
+
+    stty -echo -icanon min 0 time 10 || return
+    printf '\033[6n'
+    reply=
+    # Read the cursor report byte by byte, with a one-second idle timeout.
+    # Avoid shell read's terminal-mode cleanup overriding signal restoration.
+    for ((i = 0; i < 32; i++)); do
+        char=$(dd bs=1 count=1 2>/dev/null) || return
+        [[ -n $char ]] || return 1
+        [[ $char == R ]] && break
+        reply+=$char
+    done
+    [[ $char == R ]] || return 1
+    stty "$tty_state" || return
+
+    case $reply in
+    $'\033['*';'*) ;;
+    *) return 1 ;;
+    esac
+    reply=${reply#$'\033['}
+    row=${reply%;*}
+    col=${reply#*;}
+    case $row:$col:$lines in
+    *[!0-9:]* | :* | *::* | *:) return 1 ;;
+    esac
+    row=$((10#$row))
+    col=$((10#$col))
+    lines=$((10#$lines))
+    ((row > 0 && row <= lines && col > 0)) || return 1
+
+    if ((half_mode)); then
+        local half_lines=$((lines / 2))
+        ((half_lines < 1)) && half_lines=1
+        target_row=$((row - half_lines))
+        ((target_row < 1)) && target_row=1
+    else
+        target_row=1
+    fi
+
+    ((row <= target_row)) && return 0
+    shift=$((row - target_row))
+
+    tput cup "$((lines - 1))" 0 || return
+    for ((i = 0; i < shift; i++)); do
         printf '\n'
     done
-    tput cup 0 0
-}
+    tput cup "$((target_row - 1))" "$((col - 1))"
+)

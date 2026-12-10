@@ -36,6 +36,6 @@
     prompt = false
 
 [difftool "meld"]
-    cmd = meld "$LOCAL" "$REMOTE"
+    cmd = meld --dir-diff "$LOCAL" "$REMOTE"
 [commit]
     gpgsign = true
