@@ -88,17 +88,20 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
-subcommand=(get_cpu_freq set_cpu_freq)
-for i in "${subcommand[@]}"; do
-    if [ "$1" == "$i" ]; then
-        command="$1"
-        shift
-        parse "$@"
-        $command
-        exit 0
-    fi
-done
-
-echo "unknown subcommand: $1"
-usage
-exit 1
+case "$1" in
+get_cpu_freq)
+    shift
+    parse "$@"
+    get_cpu_freq
+    ;;
+set_cpu_freq)
+    shift
+    parse "$@"
+    set_cpu_freq
+    ;;
+*)
+    echo "unknown subcommand: $1"
+    usage
+    exit 1
+    ;;
+esac
