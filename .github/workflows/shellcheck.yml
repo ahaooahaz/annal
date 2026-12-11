@@ -3,11 +3,17 @@ name: ShellCheck
 on:
   push:
     paths:
-      - 'scripts/linux/**'
+      - 'mk/**'
+      - 'dotutils/**/*.sh'
+      - 'dotutils/**/*.bash'
+      - 'tests/**'
       - '.github/workflows/shellcheck.yml'
   pull_request:
     paths:
-      - 'scripts/linux/**'
+      - 'mk/**'
+      - 'dotutils/**/*.sh'
+      - 'dotutils/**/*.bash'
+      - 'tests/**'
       - '.github/workflows/shellcheck.yml'
 
 jobs:
@@ -18,6 +24,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@2.0.0
-        with:
-          scandir: './scripts/linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(
+            find mk dotutils tests \
+              \( -path '*/plugins/*' -o -path '*/target/*' \) -prune -o \
+              -type f \( -name '*.sh' -o -name '*.bash' \) -print0
+          )
+          if ((${#files[@]} == 0)); then
+            echo 'No shell scripts found.'
+            exit 0
+          fi
+          printf '%s\0' "${files[@]}" | sort -zu | xargs -0 shellcheck

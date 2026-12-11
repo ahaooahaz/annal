@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-mkdir -p ${HOME}/.local/state/nutstore-sync/log/ || :
-rclone bisync ${HOME}/Documents/Nutstore/Nutstore nutstore:/我的坚果云 \
+log_dir="${HOME}/.local/state/nutstore-sync/log"
+mkdir -p "${log_dir}"
+rclone bisync "${HOME}/Documents/Nutstore/Nutstore" nutstore:/我的坚果云 \
     --max-delete 30 \
     --create-empty-src-dirs \
     --exclude ".DS_Store" \
@@ -13,4 +15,4 @@ rclone bisync ${HOME}/Documents/Nutstore/Nutstore nutstore:/我的坚果云 \
     --tpslimit 1 \
     --tpslimit-burst 1 \
     -v \
-    --log-file ${HOME}/.local/state/nutstore-sync/log/rclone-nutstore-$(date +%Y%m%d%H%M).log
+    --log-file "${log_dir}/rclone-nutstore-$(date +%Y%m%d%H%M).log"

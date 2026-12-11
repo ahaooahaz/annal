@@ -1,11 +1,9 @@
 Host *
     GSSAPIAuthentication=no
-    StrictHostKeyChecking=no
-    UserKnownHostsFile /dev/null
-    CheckHostIP=no
+    StrictHostKeyChecking=accept-new
     TCPKeepAlive=yes
     ServerAliveInterval=15
-    ForwardAgent=yes
+    ForwardAgent=no
     ControlMaster auto
     ControlPath /tmp/ssh_mux_%C
     ControlPersist 72h

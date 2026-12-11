@@ -6,7 +6,7 @@ include $(ROOT_DIR)/mk/platform.mk
 # Only directories with a Makefile are modules (including Darwin symlinks).
 TARGETS ?= $(notdir $(patsubst %/Makefile,%,$(wildcard $(ROOT_DIR)/dotutils/$(PLATFORM)/*/Makefile)))
 
-.PHONY: install uninstall prune upgrade test format
+.PHONY: install uninstall prune upgrade test doctor format
 .NOTPARALLEL:
 
 install uninstall prune:
@@ -27,6 +27,13 @@ install uninstall prune:
 # Do not dispatch this to modules: Darwin aliases would update repos twice.
 upgrade:
 	@/bin/bash "$(ROOT_DIR)/mk/dotutils.sh" upgrade "$(ROOT_DIR)"
+
+test:
+	@/bin/bash "$(ROOT_DIR)/tests/install_test.sh"
+	@$(MAKE) --no-print-directory -C "$(ROOT_DIR)/dotutils/linux/rime" test
+
+doctor:
+	@/bin/bash "$(ROOT_DIR)/mk/dotutils.sh" doctor "$(ROOT_DIR)" "$(PLATFORM)"
 
 format:
 	@cd "$(ROOT_DIR)" && git ls-files -z -- '*.sh' '*.bash' '*.zsh' | xargs -0 shfmt -w

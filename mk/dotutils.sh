@@ -147,6 +147,43 @@ upgrade() {
     return "$status"
 }
 
+doctor() {
+    local root=$1 platform=${2:-unknown} status=0 cmd link target
+    printf 'Annal doctor (platform: %s)\n' "$platform"
+
+    for cmd in bash make git; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            printf '  [OK]   required: %s\n' "$cmd"
+        else
+            printf '  [FAIL] required: %s (missing)\n' "$cmd" >&2
+            status=1
+        fi
+    done
+
+    for cmd in shfmt shellcheck nvim tmux kitty starship fzf vivid bat delta mise rclone; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            printf '  [OK]   optional: %s\n' "$cmd"
+        else
+            printf '  [WARN] optional: %s (missing)\n' "$cmd"
+        fi
+    done
+
+    while IFS= read -r -d '' link; do
+        target=$(readlink "$link")
+        case "$target" in
+        */plugins/*)
+            printf '  [WARN] plugin link pending install: %s -> %s\n' "$link" "$target"
+            ;;
+        *)
+            printf '  [FAIL] broken symlink: %s -> %s\n' "$link" "$target" >&2
+            status=1
+            ;;
+        esac
+    done < <(find "$root/dotutils" \( -path '*/plugins/*' -o -path '*/target/*' \) -prune -o -type l ! -exec test -e {} \; -print0)
+
+    return "$status"
+}
+
 case "${1:-}" in
 links)
     shift
@@ -168,8 +205,12 @@ upgrade)
     shift
     upgrade "$@"
     ;;
+doctor)
+    shift
+    doctor "$@"
+    ;;
 *)
-    printf 'Usage: %s {links ACTION SOURCE TARGET...|prune TARGET...|init-files FILE...|clone DIR REPO...|upgrade DIR}\n' "$0" >&2
+    printf 'Usage: %s {links ACTION SOURCE TARGET...|prune TARGET...|init-files FILE...|clone DIR REPO...|upgrade DIR|doctor ROOT [PLATFORM]}\n' "$0" >&2
     exit 1
     ;;
 esac

@@ -3,7 +3,7 @@
 
 include -f "${HOME}/.inti_shrc"
 
-if [[ "${CURRSHELL}" == "zsh" ]]; then
+if [[ "${CURRSHELL-}" == "zsh" ]]; then
     hash -d config="$XDG_CONFIG_HOME"
     hash -d cache="$XDG_CACHE_HOME"
     hash -d data="$XDG_DATA_HOME"
@@ -38,8 +38,10 @@ fi
 --border
 --cycle
 "
-export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
-export FZF_CTRL_T_OPTS=$FZF_DEFAULT_OPTS
+if [[ -n ${FZF_DEFAULT_COMMAND-} ]]; then
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+fi
+export FZF_CTRL_T_OPTS="$FZF_DEFAULT_OPTS"
 export FZF_CTRL_R_OPTS="
 --layout=reverse
 --sort
@@ -56,5 +58,6 @@ export FZF_CTRL_R_OPTS="
 export BAT_THEME='OneHalfDark'
 # man
 # mcat
-# NOTE: if terminal is not `kitty` need to change it.
-export MCAT_ENCODER=kitty
+if [[ -n ${KITTY_WINDOW_ID-} || ${TERM-} == *kitty* ]]; then
+    export MCAT_ENCODER=kitty
+fi

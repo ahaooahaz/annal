@@ -19,6 +19,8 @@ make -C dotutils/linux/tmux install  # operate on just one module
 make uninstall                       # move installed links to backups
 make prune                           # permanently delete managed backups
 make upgrade                         # pull Annal and every nested Git repo
+make doctor                          # check core/optional tools and repo symlinks
+make test                            # run offline integration tests
 ```
 
 ### Lifecycle

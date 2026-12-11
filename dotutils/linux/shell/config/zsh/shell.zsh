@@ -4,71 +4,95 @@ export CURRSHELL=zsh
 #     Zsh config      #
 #=====================#
 
+# Install Zsh plugin manager / mise manually on a fresh machine.
+function bootstrap_zsh() {
+    if [[ ! -f ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh ]]; then
+        command git clone https://github.com/agkozak/zcomet.git "${ZDOTDIR:-${HOME}}/.zcomet/bin"
+    fi
+    if ! command -v mise >/dev/null 2>&1; then
+        curl -fsSL https://mise.run | sh
+    fi
+}
+
 # Plugins
-if [[ ! -f ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh ]]; then
-    command git clone https://github.com/agkozak/zcomet.git ${ZDOTDIR:-${HOME}}/.zcomet/bin
+_zcomet_file="${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh"
+if [[ -r $_zcomet_file ]]; then
+    include -f "$_zcomet_file"
 fi
-include -f "${HOME}/.zcomet/bin/zcomet.zsh"
+unset _zcomet_file
 
 # Initialize once at the first prompt, after all configuration has been sourced.
 function after_init() {
     add-zsh-hook -d precmd after_init
-    eval "$(starship init zsh)"
-    export LS_COLORS="$(vivid generate lava)"
+    if command -v starship >/dev/null 2>&1; then
+        eval "$(starship init zsh)"
+    fi
+    if command -v vivid >/dev/null 2>&1; then
+        LS_COLORS="$(vivid generate lava)"
+        export LS_COLORS
+    fi
 
-    autopair-init
+    if typeset -f autopair-init >/dev/null 2>&1; then
+        autopair-init
+    fi
     # Keep terminal shortcuts on the default emacs keymap.
     # Ctrl-S is reserved for Kitty's leader key.
     bindkey -M emacs '^D' delete-char
     bindkey -M emacs '^Z' undo
     bindkey -M emacs -r '^S'
-    bindkey -M emacs '^[[A' history-substring-search-up
-    bindkey -M emacs '^[[B' history-substring-search-down
+    if typeset -f history-substring-search-up >/dev/null 2>&1; then
+        bindkey -M emacs '^[[A' history-substring-search-up
+        bindkey -M emacs '^[[B' history-substring-search-down
+    fi
     if command -v fzf >/dev/null 2>&1; then
         source <(fzf --zsh)
     fi
 
-    # z.lua owns the directory history; fz owns z/zz's interactive completion.
-    export _ZL_ZSH_NO_FZF=1
-    export _ZL_NO_ALIASES=1
-    export _ZL_HYPHEN=1
-    FZ_HISTORY_CD_CMD=_zlua
-    FZ_CMD=z
-    FZ_SUBDIR_CMD=zz
-    FZ_SUBDIR_TRAVERSAL=1
-    FZ_CASE_INSENSITIVE=1
-    zcomet load skywind3000/z.lua
-    # Capture the existing Tab widget after fzf initializes.
-    # fz handles z/zz and delegates other commands to the previous widget.
-    zcomet load changyuheng/fz
-    compdef _zlua_zsh_tab_completion _zlua _fz _fzz z zz
-    bindkey -M emacs '^I' __fz_zsh_completion
+    if typeset -f zcomet >/dev/null 2>&1; then
+        # z.lua owns the directory history; fz owns z/zz's interactive completion.
+        export _ZL_ZSH_NO_FZF=1
+        export _ZL_NO_ALIASES=1
+        export _ZL_HYPHEN=1
+        FZ_HISTORY_CD_CMD=_zlua
+        FZ_CMD=z
+        FZ_SUBDIR_CMD=zz
+        FZ_SUBDIR_TRAVERSAL=1
+        FZ_CASE_INSENSITIVE=1
+        zcomet load skywind3000/z.lua
+        # Capture the existing Tab widget after fzf initializes.
+        # fz handles z/zz and delegates other commands to the previous widget.
+        zcomet load changyuheng/fz
+        compdef _zlua_zsh_tab_completion _zlua _fz _fzz z zz
+        bindkey -M emacs '^I' __fz_zsh_completion
+    fi
 }
 
 # Use Zsh's native emacs editing instead of loading zsh-vi-mode.
 bindkey -e
 autoload -Uz add-zsh-hook
 
-zcomet load ohmyzsh lib {completion,clipboard,git}.zsh
-#zcomet load ohmyzsh plugins/autojump
-#zcomet load ohmyzsh plugins/z
-# history
-HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
-zcomet load ohmyzsh plugins/history
-zcomet load ohmyzsh plugins/history-substring-search
-zcomet load ohmyzsh plugins/git
-zcomet load tj/git-extras etc git-extras-completion.zsh
+if typeset -f zcomet >/dev/null 2>&1; then
+    zcomet load ohmyzsh lib {completion,clipboard,git}.zsh
+    #zcomet load ohmyzsh plugins/autojump
+    #zcomet load ohmyzsh plugins/z
+    # history
+    HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+    zcomet load ohmyzsh plugins/history
+    zcomet load ohmyzsh plugins/history-substring-search
+    zcomet load ohmyzsh plugins/git
+    zcomet load tj/git-extras etc git-extras-completion.zsh
 
-# Initialize in after_init, once plugin loading and environment setup are complete.
-AUTOPAIR_INHIBIT_INIT=1
-zcomet load hlissner/zsh-autopair
+    # Initialize in after_init, once plugin loading and environment setup are complete.
+    AUTOPAIR_INHIBIT_INIT=1
+    zcomet load hlissner/zsh-autopair
 
-# zcomet load romkatv/powerlevel10k
-# zcomet load trapd00r/LS_COLORS
+    # zcomet load romkatv/powerlevel10k
+    # zcomet load trapd00r/LS_COLORS
 
-# gitstatusd -> GSD_* -> Starship env_var.
-# Load the binding before defining and starting the integration.
-zcomet load romkatv/gitstatus
+    # gitstatusd -> GSD_* -> Starship env_var.
+    # Load the binding before defining and starting the integration.
+    zcomet load romkatv/gitstatus
+fi
 function _starship_gsd_clear() {
     emulate -L zsh -o no_aliases
     unset GSD_REMOTE GSD_REPO GSD_BRANCH GSD_STATUS GSD_AHEAD_BEHIND GSD_ACTION
@@ -181,38 +205,42 @@ function _starship_gsd_update() {
     return 0
 }
 
-typeset -g _starship_gsd_instance=STARSHIP_GSD
-typeset -gi _starship_gsd_pending=${_starship_gsd_pending:-0}
-typeset -g _starship_gsd_context=${_starship_gsd_context-}
-typeset -g _starship_gsd_request_context=${_starship_gsd_request_context-}
+if typeset -f gitstatus_start >/dev/null 2>&1; then
+    typeset -g _starship_gsd_instance=STARSHIP_GSD
+    typeset -gi _starship_gsd_pending=${_starship_gsd_pending:-0}
+    typeset -g _starship_gsd_context=${_starship_gsd_context-}
+    typeset -g _starship_gsd_request_context=${_starship_gsd_request_context-}
 
-'gitstatus_start' -s -1 -u -1 -c -1 -d -1 "$_starship_gsd_instance" || return 1
-
-# Start the first Git query before initializing Starship at the first prompt.
-add-zsh-hook precmd _starship_gsd_update
+    if 'gitstatus_start' -s -1 -u -1 -c -1 -d -1 "$_starship_gsd_instance"; then
+        # Start the first Git query before initializing Starship at the first prompt.
+        add-zsh-hook precmd _starship_gsd_update
+    fi
+fi
 add-zsh-hook precmd after_init
 # gitstatusd end
 #
 
 # function accept_line_nonempty() {
 #     emulate -L zsh
-# 
+#
 #     if [[ $CONTEXT == start && -z ${BUFFER//[[:space:]]/} ]]; then
 #         return 0
 #     fi
-# 
+#
 #     zle .accept-line
 # }
-# 
+#
 # zle -N accept-line-nonempty accept_line_nonempty
 # bindkey -M emacs '^M' accept-line-nonempty
 
-zcomet load zdharma-continuum/fast-syntax-highlighting
+if typeset -f zcomet >/dev/null 2>&1; then
+    zcomet load zdharma-continuum/fast-syntax-highlighting
 
-zcomet compinit
+    zcomet compinit
 
-# NOTE: zstyle must behind compinit.
-zcomet load Aloxaf/fzf-tab
+    # NOTE: zstyle must behind compinit.
+    zcomet load Aloxaf/fzf-tab
+fi
 zstyle ':fzf-tab:*' fzf-opts '--height 40% --layout=reverse --inline-info --ignore-case --extended'
 zstyle ':fzf-tab:*' fzf-bindings-default 'tab:down,btab:up,change:top,ctrl-space:toggle,bspace:backward-delete-char,ctrl-h:backward-delete-char'
 if [[ "${CURROS}" == "Linux" ]]; then
@@ -272,10 +300,9 @@ setopt COMBINING_CHARS
 setopt nullglob
 export GPG_TTY="${TTY:-$(tty)}"
 
-if ! command -v mise >/dev/null 2>&1; then
-    curl -fsSL https://mise.run | sh
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate zsh)"
 fi
-eval "$(mise activate zsh)"
 
 #=====================#
 #   Zsh config end    #

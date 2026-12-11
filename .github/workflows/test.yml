@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    paths:
+      - 'Makefile'
+      - 'mk/**'
+      - 'dotutils/**/Makefile'
+      - 'tests/**'
+      - '.github/workflows/test.yml'
+  pull_request:
+    paths:
+      - 'Makefile'
+      - 'mk/**'
+      - 'dotutils/**/Makefile'
+      - 'tests/**'
+      - '.github/workflows/test.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run offline integration tests
+        run: make test

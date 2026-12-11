@@ -3,11 +3,19 @@ name: Shell Format
 on:
   push:
     paths:
-      - 'dotutils/linux/shell/**'
+      - 'mk/**'
+      - 'dotutils/**/*.sh'
+      - 'dotutils/**/*.bash'
+      - 'dotutils/**/*.zsh'
+      - 'tests/**'
       - '.github/workflows/shell-format.yml'
   pull_request:
     paths:
-      - 'dotutils/linux/shell/**'
+      - 'mk/**'
+      - 'dotutils/**/*.sh'
+      - 'dotutils/**/*.bash'
+      - 'dotutils/**/*.zsh'
+      - 'tests/**'
       - '.github/workflows/shell-format.yml'
 
 jobs:
@@ -28,32 +36,13 @@ jobs:
       - name: Add Go bin to PATH
         run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      - name: Format shell files
+      - name: Check shell formatting
         shell: bash
         run: |
           set -euo pipefail
-
-          mapfile -d '' files < <(
-            find dotutils/linux/shell -type f \
-              \( -name '*.sh' -o -name '*.bash' -o -name '*.zsh' \) -print0
-          )
-
-          while IFS= read -r -d '' file; do
-            if head -n 1 "$file" | grep -Eq '^#!.*\b(sh|bash|zsh)\b'; then
-              files+=("$file")
-            fi
-          done < <(find dotutils/linux/shell -type f -print0)
-
+          mapfile -d '' files < <(git ls-files -z -- '*.sh' '*.bash' '*.zsh')
           if ((${#files[@]} == 0)); then
-            echo 'No shell files found under dotutils/linux/shell'
+            echo 'No shell files found.'
             exit 0
           fi
-
-          printf '%s\0' "${files[@]}" | sort -zu | xargs -0 shfmt -w
-
-      - name: Fail if formatting changed files
-        run: |
-          git diff --exit-code -- dotutils/linux/shell || {
-            echo 'Shell files under dotutils/linux/shell are not formatted. Run shfmt and commit the result.'
-            exit 1
-          }
+          printf '%s\0' "${files[@]}" | xargs -0 shfmt -d

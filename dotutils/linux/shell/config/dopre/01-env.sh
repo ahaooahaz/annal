@@ -3,9 +3,9 @@
 
 CURROS=$(uname -s)
 export CURROS
-export XDG_CONFIG_HOME=~/.config
-export XDG_CACHE_HOME=~/.cache
-export XDG_DATA_HOME=~/.local/share
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export HISTSIZE=10000 # number of commands that are loaded
 export SAVEHIST=10000 # number of commands that are stored
 
@@ -14,7 +14,7 @@ export GIT_EDITOR=nvim
 export EDITOR=nvim
 export VISUAL=nvim
 
-if [[ -n "$XDG_SESSION_TYPE" && "$XDG_SESSION_TYPE" != "tty" ]]; then
+if [[ -n "${XDG_SESSION_TYPE-}" && "${XDG_SESSION_TYPE-}" != "tty" ]]; then
     export INPUT_METHOD=fcitx
     export GTK_IM_MODULE=fcitx
     export XMODIFIERS=@im=fcitx

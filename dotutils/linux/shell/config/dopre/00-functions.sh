@@ -2,14 +2,14 @@
 # shellcheck shell=bash
 
 function include() {
-    case $1 in
+    case ${1-} in
     -f)
         # shellcheck source=/dev/null
-        [[ -f "$2" ]] && source "$2"
+        [[ -n ${2-} && -f "$2" ]] && source "$2"
         ;;
     -c)
         local output
-        output=$(eval "$2" 2>/dev/null) && eval "$output"
+        [[ -n ${2-} ]] && output=$(eval "$2" 2>/dev/null) && eval "$output"
         ;;
     *)
         echo 'Unknown argument!' >&2
@@ -20,7 +20,7 @@ function include() {
 
 # Proxy utils is depend on polipo and protocol sock5.
 function proxy() {
-    case $1 in
+    case ${1-} in
     on)
         export all_proxy="${custom_proxy:-}" no_proxy=127.0.0.1,localhost
         export http_proxy=$all_proxy https_proxy=$all_proxy
@@ -28,9 +28,9 @@ function proxy() {
     off)
         unset all_proxy no_proxy http_proxy https_proxy
         ;;
-    -h | --help)
+    -h | --help | '')
         cat <<EOF
-Usage: ${0##*/} [-h|--help]
+Usage: proxy [-h|--help]
     -h|--help   show help
     on          proxy enable
     off         proxy disable
@@ -48,7 +48,7 @@ EOF
 
 # Skip git large storage files in go modules.
 function skiplfs() {
-    case $1 in
+    case ${1-} in
     on)
         export GIT_LFS_SKIP_SMUDGE=1
         ;;
@@ -57,7 +57,7 @@ function skiplfs() {
         ;;
     *)
         cat <<EOF
-Usage: ${0##*/} [-h|--help]
+Usage: skiplfs [-h|--help]
     on  "git modules skip lfs files"
     off "git modules not skip lfs files"
 EOF
@@ -78,15 +78,14 @@ function isnum() {
 }
 
 function condasetup() {
-    if __conda_setup="$("$HOME/.miniconda3/bin/conda" "shell.${CURRSHELL}" hook 2>/dev/null)"; then
+    local shell_name="${CURRSHELL:-bash}"
+    if [[ -x "$HOME/.miniconda3/bin/conda" ]] && __conda_setup="$("$HOME/.miniconda3/bin/conda" "shell.${shell_name}" hook 2>/dev/null)"; then
         eval "$__conda_setup"
+    elif [ -f "$HOME/.miniconda3/etc/profile.d/conda.sh" ]; then
+        # shellcheck source=/dev/null
+        . "$HOME/.miniconda3/etc/profile.d/conda.sh"
     else
-        if [ -f "$HOME/.miniconda3/etc/profile.d/conda.sh" ]; then
-            # shellcheck source=/dev/null
-            . "$HOME/.miniconda3/etc/profile.d/conda.sh"
-        else
-            environment_add PATH 0 "$HOME/.miniconda3/bin"
-        fi
+        environment_add PATH 0 "$HOME/.miniconda3/bin"
     fi
     unset __conda_setup
 }
