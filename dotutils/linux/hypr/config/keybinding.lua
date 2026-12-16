@@ -3,7 +3,7 @@
 ---------------------
 local terminal = "kitty"
 local fileManager = "dolphin"
-local launcher = "fuzzel"
+local launcher = "vicinae toggle"
 local lock = "hyprlock"
 local powerctl = "wlogout"
 
@@ -134,17 +134,7 @@ end)
 
 -- hl.bind("F1", hl.dsp.exec_cmd("omasnap --editor=overlay"), { description = "Screenshot" })
 hl.bind("F1", hl.dsp.exec_cmd("$HOME/.local/bin/pinmark"), { description = "Region Screenshot" })
-hl.bind(
-    "F2",
-    hl.dsp.exec_cmd([[
-       sh -c '
-           item=$(cliphist list | fuzzel --dmenu --prompt "clipboard: ") || exit 0
-           [ -n "$item" ] || exit 0
-           printf "%s\n" "$item" | cliphist decode | wl-copy
-       '
-   ]]),
-    { description = "Clipboard History" }
-)
+hl.bind("F2", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/clipboard/history"), { description = "Clipboard History" })
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lock))
 -- Super + . 将窗口移动到下一个工作区
 hl.bind(mainMod .. " + period", hl.dsp.window.move({ workspace = "+1", follow = true }))
