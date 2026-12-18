@@ -17,6 +17,7 @@ else
     alias ll='ls -alF'
     alias la='ls -A'
     command -v xdg-open >/dev/null 2>&1 && alias open='xdg-open'
+    alias docker=podman
 fi
 
 if command -v nvim >/dev/null 2>&1; then
