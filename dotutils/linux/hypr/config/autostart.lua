@@ -11,6 +11,6 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d --replace")
     hl.exec_cmd("wayle panel start")
-    hl.exec_cmd("wl-clip-persist --clipboard regular")
-    hl.exec_cmd("vicinae server")
+    -- hl.exec_cmd("wl-clip-persist --clipboard regular")
+    hl.exec_cmd("systemctl --user start --now vicinae.service")
 end)
