@@ -31,11 +31,37 @@
       }
    },
    "providers": {
+      "ai": {
+         "preferences": {
+            "providers": {
+               "antigravity": {
+                  "type": "antigravity",
+                  "fields": {}
+               },
+               "codex": {
+                  "type": "codex",
+                  "fields": {}
+               }
+            },
+            "defaultModel": "none",
+            "instructions": "",
+            "enableTools": true
+         }
+      },
       "scripts": {
          "preferences": {
             "customDirs": [
                "/home/how/.local/scripts"
             ]
+         }
+      },
+      "snippets": {
+         "preferences": {
+            "enabled": true,
+            "undo": true,
+            "layout": "",
+            "prePasteDelay": "0",
+            "keyDelay": "2"
          }
       }
    }

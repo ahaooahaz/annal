@@ -49,6 +49,7 @@ end
 
 hl.bind(mainMod .. " + C", clipboardShortcut("C"))
 hl.bind(mainMod .. " + V", clipboardShortcut("V"))
+hl.bind(mainMod .. " + X", clipboardShortcut("X"))
 hl.bind(mainMod .. " + F", clipboardShortcut("F"))
 hl.bind(mainMod .. " + A", hl.dsp.send_shortcut({ mods = "CTRL", key = "A" }))
 
@@ -101,9 +102,12 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("code:191", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind("code:192", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("code:193", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- 将当前窗口“最小化”到特殊工作区，再按一次则恢复
 hl.bind(mainMod .. " + H", function()
@@ -134,7 +138,11 @@ end)
 
 -- hl.bind("F1", hl.dsp.exec_cmd("omasnap --editor=overlay"), { description = "Screenshot" })
 hl.bind("F1", hl.dsp.exec_cmd("$HOME/.local/bin/pinmark"), { description = "Region Screenshot" })
-hl.bind("F2", hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/clipboard/history"), { description = "Clipboard History" })
+hl.bind(
+    "F2",
+    hl.dsp.exec_cmd("vicinae deeplink vicinae://launch/clipboard/history"),
+    { description = "Clipboard History" }
+)
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lock))
 -- Super + . 将窗口移动到下一个工作区
 hl.bind(mainMod .. " + period", hl.dsp.window.move({ workspace = "+1", follow = true }))

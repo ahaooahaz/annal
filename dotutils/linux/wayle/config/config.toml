@@ -1,1 +1,9 @@
 # Wayle configuration file
+
+[modules.hyprland-workspaces]
+app-icons-show = true
+
+[modules.hyprland-workspaces.app-icon-map]
+"wechat" = "si-wechat-symbolic"
+"ardia" = "si-googlechrome-symbolic"
+"open-orpheus" = "si-neteasecloudmusic-symbolic"
