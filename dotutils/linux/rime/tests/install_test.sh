@@ -32,6 +32,18 @@ cp "$MODULE_DIR/Makefile" "$SANDBOX/dotutils/linux/rime/Makefile"
 # Seed a fake local git repository for rime-ice so clone_plugins sees a valid repo offline.
 git -c init.defaultBranch=main init "$SANDBOX/dotutils/linux/rime/plugins/rime-ice" >/dev/null 2>&1
 
+# Seed the files needed from the fanyi plugin so the real install rules can be tested offline.
+FANYI_SANDBOX="$SANDBOX/dotutils/linux/rime/plugins/rime-fanyi"
+mkdir -p "$FANYI_SANDBOX/lua" "$FANYI_SANDBOX/dict"
+git -c init.defaultBranch=main init "$FANYI_SANDBOX" >/dev/null 2>&1
+printf 'return { func = function() end }\n' >"$FANYI_SANDBOX/lua/fanyi.lua"
+printf 'return { func = function() end }\n' >"$FANYI_SANDBOX/lua/fanyi_commit.lua"
+printf 'return {}\n' >"$FANYI_SANDBOX/lua/fanyi_core.lua"
+printf '开发\ttranslation\n' >"$FANYI_SANDBOX/dict/cn2en.tsv"
+printf '开发\t翻訳\n' >"$FANYI_SANDBOX/dict/cn2ja.tsv"
+printf '开发\tdevelop\n' >"$FANYI_SANDBOX/dict/cn_overrides.tsv"
+printf 'patch:\n' >"$FANYI_SANDBOX/fanyi.custom.yaml"
+
 RIME_SANDBOX="$SANDBOX/dotutils/linux/rime"
 
 # 1. Linux install / uninstall / prune.
@@ -47,6 +59,13 @@ HOME="$H_LINUX" XDG_CONFIG_HOME="$XDG_CFG" XDG_DATA_HOME="$XDG_DAT" \
 
 assert_link_to "$RIME_SANDBOX/config/default.custom.yaml" "$RIME_SANDBOX/plugins/rime-ice/default.custom.yaml" "rime-ice yaml link"
 assert_link_to "$RIME_SANDBOX/config/mylua/vim_ascii.lua" "$RIME_SANDBOX/plugins/rime-ice/lua/vim_ascii.lua" "rime-ice lua link"
+assert_link_to "$FANYI_SANDBOX/lua/fanyi.lua" "$RIME_SANDBOX/plugins/rime-ice/lua/fanyi.lua" "fanyi lua link"
+assert_link_to "$FANYI_SANDBOX/lua/fanyi_commit.lua" "$RIME_SANDBOX/plugins/rime-ice/lua/fanyi_commit.lua" "fanyi commit lua link"
+assert_link_to "$FANYI_SANDBOX/lua/fanyi_core.lua" "$RIME_SANDBOX/plugins/rime-ice/lua/fanyi_core.lua" "fanyi core lua link"
+assert_link_to "$FANYI_SANDBOX/dict/cn2en.tsv" "$RIME_SANDBOX/plugins/rime-ice/cn2en.tsv" "fanyi English dictionary link"
+assert_link_to "$FANYI_SANDBOX/dict/cn2ja.tsv" "$RIME_SANDBOX/plugins/rime-ice/cn2ja.tsv" "fanyi Japanese dictionary link"
+assert_link_to "$FANYI_SANDBOX/dict/cn_overrides.tsv" "$RIME_SANDBOX/plugins/rime-ice/cn_overrides.tsv" "fanyi overrides link"
+assert_link_to "$FANYI_SANDBOX/fanyi.custom.yaml" "$RIME_SANDBOX/plugins/rime-ice/fanyi.custom.yaml" "fanyi custom config link"
 assert_link_to "$RIME_SANDBOX/plugins/rime-ice" "$XDG_CFG/ibus/rime" "ibus/rime link"
 assert_link_to "$RIME_SANDBOX/plugins/rime-ice" "$XDG_DAT/fcitx5/rime" "fcitx5/rime link"
 assert_link_to "$RIME_SANDBOX/config/fcitx5/themes/squirrel" "$XDG_DAT/fcitx5/themes/squirrel" "squirrel theme link"
@@ -76,6 +95,8 @@ mkdir -p "$H_DARWIN"
 HOME="$H_DARWIN" XDG_CONFIG_HOME="$H_DARWIN/.config" XDG_DATA_HOME="$H_DARWIN/.local/share" \
     make -C "$RIME_SANDBOX" PLATFORM=darwin install >/dev/null
 assert_link_to "$RIME_SANDBOX/plugins/rime-ice" "$H_DARWIN/Library/Rime" "darwin Library/Rime link"
+assert_link_to "$FANYI_SANDBOX/lua/fanyi.lua" "$RIME_SANDBOX/plugins/rime-ice/lua/fanyi.lua" "darwin fanyi lua link"
+assert_link_to "$FANYI_SANDBOX/dict/cn2en.tsv" "$RIME_SANDBOX/plugins/rime-ice/cn2en.tsv" "darwin fanyi dictionary link"
 [[ ! -e "$H_DARWIN/.local/share/fcitx5" ]] || fail "darwin install must not create fcitx5 dirs"
 
 HOME="$H_DARWIN" XDG_CONFIG_HOME="$H_DARWIN/.config" XDG_DATA_HOME="$H_DARWIN/.local/share" \

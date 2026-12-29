@@ -33,7 +33,7 @@
                                         "mandatory": ["left_control"]
                                     }
                                 },
-                                "to": [{ "shell_command": "open -a kitty" }],
+                                "to": [{ "shell_command": "env -u SHLVL /usr/bin/open -a kitty" }],
                                 "type": "basic"
                             }
                         ]
