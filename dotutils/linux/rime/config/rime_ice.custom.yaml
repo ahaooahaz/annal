@@ -1,2 +1,12 @@
 patch:
+  fanyi/enabled: true
+  fanyi/mode: replace
+  fanyi/separator: " · "
+  fanyi/dictionary: cn2en
+  fanyi/overrides: cn_overrides
+  fanyi/commit_enabled: true
+  fanyi/commit_key: "Control+Return"
+  engine/filters:
+    - lua_filter@*fanyi
   engine/processors/@before 0: lua_processor@*vim_ascii
+  engine/processors/@before 1: lua_processor@*fanyi_commit

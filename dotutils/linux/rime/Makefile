@@ -1,7 +1,9 @@
-PLUGINS := iDvel/rime-ice
+PLUGINS := iDvel/rime-ice eflylab/rime-fanyi
 CONFIG_LINKS = \
 	$(foreach file,$(wildcard $(MODULE_DIR)/config/*.*),"$(file)" "$(MODULE_DIR)/plugins/rime-ice/$(notdir $(file))") \
-	$(foreach file,$(wildcard $(MODULE_DIR)/config/mylua/*.lua),"$(file)" "$(MODULE_DIR)/plugins/rime-ice/lua/$(notdir $(file))")
+	$(foreach file,$(wildcard $(MODULE_DIR)/config/mylua/*.lua),"$(file)" "$(MODULE_DIR)/plugins/rime-ice/lua/$(notdir $(file))") \
+	$(foreach file,$(wildcard $(MODULE_DIR)/config/*.tsv),"$(file)" "$(MODULE_DIR)/plugins/rime-fanyi/$(notdir $(file))") \
+	$(foreach file,$(wildcard $(MODULE_DIR)/config/mylua/*.lua),"$(file)" "$(MODULE_DIR)/plugins/rime-fanyi/lua/$(notdir $(file))")
 include $(dir $(realpath $(lastword $(MAKEFILE_LIST))))../../../mk/common.mk
 
 ifeq ($(PLATFORM),linux)
